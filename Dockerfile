@@ -1,16 +1,14 @@
-FROM python:3.13.3-alpine3.20 AS builder
+FROM cgr.dev/chainguard/wolfi-base:latest AS builder
 
 ADD . /work
 WORKDIR /work
 
 RUN set -eux \
-  && apk update \
-  && apk add musl-dev gcc \
-  && pip install virtualenv \
-  && virtualenv /opt/virtualenv \
+  && apk add --no-cache python-3.14 py3.14-pip py3.14-virtualenv build-base \
+  && python3.14 -m virtualenv /opt/virtualenv \
   && /opt/virtualenv/bin/pip install .
 
-FROM python:3.13.3-alpine3.20
+FROM cgr.dev/chainguard/wolfi-base:latest
 
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
@@ -25,7 +23,7 @@ ENV DYSON_DEVICE_TYPE=""
 ENV DYSON_IP=""
 
 RUN set -eux \
-    && apk --no-cache upgrade
+    && apk add --no-cache python-3.14
 
 COPY --from=builder /opt/virtualenv /opt/virtualenv
 
